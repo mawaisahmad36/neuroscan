@@ -1,0 +1,23 @@
+{
+  "name": "EfficientNetB0 — model 1",
+  "architecture": "EfficientNetB0 · 224px · CLAHE",
+  "class_names": [
+    "glioma",
+    "meningioma",
+    "notumor",
+    "pituitary"
+  ],
+  "img_size": 224,
+  "backbone": "EfficientNetB0",
+  "use_clahe": true,
+  "test_accuracy": 98.15,
+  "test_accuracy_ci95": [
+    97.23,
+    99.08
+  ],
+  "test_macro_auc": 0.9985,
+  "split_id": "008ce83f5716",
+  "test_images": 867,
+  "temperature": 0.6097,
+  "test_macro_f1": 98.16
+}

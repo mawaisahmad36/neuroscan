@@ -1,0 +1,25 @@
+{
+  "name": "EfficientNetV2S (fine-tuned, 384px)",
+  "description": "AdamW + cosine fine-tuning, TTA, temperature-calibrated. Test accuracy 95% CI 98.3-99.5%.",
+  "architecture": "EfficientNetV2S · 384px · CLAHE",
+  "class_names": [
+    "glioma",
+    "meningioma",
+    "notumor",
+    "pituitary"
+  ],
+  "img_size": 384,
+  "use_clahe": true,
+  "temperature": 0.6333,
+  "gradcam_layer": "top_activation",
+  "test_accuracy": 98.96,
+  "test_accuracy_ci95": [
+    98.27,
+    99.54
+  ],
+  "test_macro_f1": 98.96,
+  "test_macro_auc": 0.9965,
+  "split_id": "008ce83f5716",
+  "test_images": 867,
+  "input": "raw RGB pixels 0-255 (normalization is inside the model)"
+}

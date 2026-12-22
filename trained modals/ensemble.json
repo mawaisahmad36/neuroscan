@@ -1,0 +1,27 @@
+{
+  "name": "Ensemble (EfficientNetB0 + ConvNeXtTiny_ft + EfficientNetV2S_ft)",
+  "description": "Weighted average of 3 calibrated models, weights chosen on the validation set. Test accuracy 95% CI 98.04-99.54%.",
+  "architecture": "Ensemble of 3 · TTA · temperature-calibrated",
+  "members": {
+    "brain_tumor_EfficientNetB0.keras": 0.3333,
+    "brain_tumor_ConvNeXtTiny_ft.keras": 0.3333,
+    "brain_tumor_EfficientNetV2S_ft.keras": 0.3333
+  },
+  "member_temperatures": {
+    "brain_tumor_EfficientNetB0.keras": 0.6097,
+    "brain_tumor_ConvNeXtTiny_ft.keras": 0.6098,
+    "brain_tumor_EfficientNetV2S_ft.keras": 0.6333
+  },
+  "temperature": 0.9232,
+  "class_names": [
+    "glioma",
+    "meningioma",
+    "notumor",
+    "pituitary"
+  ],
+  "use_clahe": true,
+  "test_accuracy": 98.85,
+  "test_macro_f1": 98.83,
+  "split_id": "008ce83f5716",
+  "default": true
+}

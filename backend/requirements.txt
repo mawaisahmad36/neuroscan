@@ -1,0 +1,10 @@
+tensorflow>=2.18
+fastapi
+uvicorn[standard]
+python-multipart
+opencv-python-headless
+pillow
+numpy
+pydicom
+httpx
+python-dotenv

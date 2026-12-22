@@ -1,0 +1,25 @@
+{
+  "name": "ConvNeXtTiny (fine-tuned, 288px)",
+  "description": "AdamW + cosine fine-tuning, TTA, temperature-calibrated. Test accuracy 95% CI 98.3-99.5%.",
+  "architecture": "ConvNeXtTiny · 288px · CLAHE",
+  "class_names": [
+    "glioma",
+    "meningioma",
+    "notumor",
+    "pituitary"
+  ],
+  "img_size": 288,
+  "use_clahe": true,
+  "temperature": 0.6098,
+  "gradcam_layer": "layer_normalization_1",
+  "test_accuracy": 98.96,
+  "test_accuracy_ci95": [
+    98.27,
+    99.54
+  ],
+  "test_macro_f1": 98.93,
+  "test_macro_auc": 0.9982,
+  "split_id": "008ce83f5716",
+  "test_images": 867,
+  "input": "raw RGB pixels 0-255 (normalization is inside the model)"
+}

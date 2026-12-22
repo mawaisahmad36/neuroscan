@@ -1,0 +1,34 @@
+{
+  "ensemble": {
+    "name": "Ensemble of 3 models (recommended)",
+    "description": "Averages EfficientNetB0, EfficientNetV2-S and ConvNeXt-Tiny; weights chosen on the validation set. Test accuracy 95% CI 98.0–99.5%."
+  },
+  "brain_tumor_EfficientNetV2S_ft.keras": {
+    "name": "EfficientNetV2-S — model 3"
+  },
+  "brain_tumor_ConvNeXtTiny_ft.keras": {
+    "name": "ConvNeXt-Tiny — model 4"
+  },
+  "brain_tumor_EfficientNetB0.keras": {
+    "name": "EfficientNetB0 — model 1",
+    "description": "EfficientNetB0 fine-tuned at 224px on the shared leak-free split. Fastest model. Test accuracy 95% CI 97.2-99.1%.",
+    "architecture": "EfficientNetB0 · 224px · CLAHE",
+    "use_clahe": true
+  },
+  "best_model.keras": {
+    "name": "EfficientNetB0 — old checkpoint (Oct)",
+    "description": "Original EfficientNetB0 from the first training run, on an older split. Hidden; kept only so older scans saved with this model id can be re-run.",
+    "architecture": "EfficientNetB0 · 224px · CLAHE",
+    "test_accuracy": 97.58,
+    "use_clahe": true,
+    "hidden": true
+  },
+  "brain_tumor_DenseNet121.keras": {
+    "name": "DenseNet121 — model 2 (older split)",
+    "description": "DenseNet121 at 224px, trained on an older split, so its accuracy is not comparable with the other models and it is not part of the ensemble. Hidden from the selector; set hidden to false in backend/models.json to show it.",
+    "architecture": "DenseNet121 · 224px · CLAHE",
+    "test_accuracy": 97.39,
+    "use_clahe": true,
+    "hidden": true
+  }
+}
