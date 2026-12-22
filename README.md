@@ -34,6 +34,36 @@ The repo also contains two older models trained on an earlier split: `best_model
 
 - **Staff sign-up code:** doctor and technician accounts need an access code. Everyone else signs up as a patient.
 
+## Screenshots
+
+<table>
+  <tr>
+    <td width="45%"><img src="docs/screenshots/scan-result.jpg" alt="AI result for a scan: Grad-CAM heatmap over a sagittal MRI, 92.3% confidence for no tumor, low risk, and the probability of each class"></td>
+    <td width="55%"><img src="docs/screenshots/landing.jpg" alt="NeuroScan landing page with the headline 'Brain tumor detection, in seconds' and the ensemble's test results"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>AI result:</b> Grad-CAM heatmap, confidence, risk and class probabilities</td>
+    <td align="center"><b>Landing page</b></td>
+  </tr>
+</table>
+
+**Scan history:** search and filter saved scans, see each scan's review status, and export to CSV.
+
+<img src="docs/screenshots/scan-history.jpg" alt="Scan history list with three scans, showing tumor type, confidence, size, position, risk and review status">
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/upload-tour.jpg" alt="Upload and Analyze page with the guided tour open at step 1 of 6, explaining the patient fields"></td>
+    <td width="50%"><img src="docs/screenshots/signup.jpg" alt="Sign-up page where the user chooses to be a patient, a doctor or an MRI technician"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Upload & Analyze</b>, with the built-in guided tour</td>
+    <td align="center"><b>Sign-up</b> with a role choice</td>
+  </tr>
+</table>
+
+The screenshots use demo patients only.
+
 ## How it works
 
 ```
