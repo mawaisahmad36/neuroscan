@@ -140,3 +140,7 @@ The models were trained on the [Brain Tumor MRI Dataset](https://www.kaggle.com/
 Before splitting, duplicate images were removed using perceptual hashing. The dataset's own train/test split was replaced with a 70/15/15 grouped split, because the original has duplicates across its two sides. That makes these scores slightly lower than results that skip this step, but they are honest.
 
 To retrain or add models, follow [TRAINING.md](TRAINING.md). Any `.keras` file you copy into `trained modals/` appears in the app's model selector automatically.
+
+## License
+
+This project is released under the [MIT License](LICENSE). The license covers the code, notebooks and trained models in this repo. It does not cover the Kaggle dataset, which has its own terms.
