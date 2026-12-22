@@ -1,123 +1,142 @@
-# Brain Tumor MRI Classification (FYP)
+# NeuroScan: brain tumor MRI classification
 
-This project classifies brain MRI images into glioma, meningioma, pituitary tumor or no tumor. It uses transfer learning with EfficientNet and trains on Google Colab, reading the dataset from Google Drive.
+NeuroScan is a final-year project that classifies brain MRI scans as **glioma**, **meningioma**, **pituitary tumor** or **no tumor**. Each prediction comes with a Grad-CAM heatmap of the region the model looked at. A web app lets an MRI technician upload a scan, a doctor review the AI result and write a report, and the patient read their finalized report.
 
-| File | Purpose |
-|---|---|
-| `brain_tumor_training.ipynb` | Full training notebook for Google Colab |
+> **Not a medical device.** NeuroScan is for research and education. Its predictions, size estimates and risk tiers are meant to support a doctor's review, never to replace a diagnosis.
 
-## 1. Get the dataset
+## Results
 
-Download the **Brain Tumor MRI Dataset** by Masoud Nickparvar from Kaggle:
-<https://www.kaggle.com/datasets/masoudnickparvar/brain-tumor-mri-dataset>
+All models were tested on the same 867 held-out images. The split is leak-free: near-duplicate images never appear in both the training and the test set.
 
-After you extract it, you should have this layout:
+| Model | Input size | Test accuracy | 95% CI | Macro F1 | Macro ROC-AUC |
+|---|---|---|---|---|---|
+| **Ensemble of the 3 models below** (default) | — | **98.85%** | 98.0–99.5% | 98.83% | — |
+| ConvNeXt-Tiny, fine-tuned | 288 px | 98.96% | 98.3–99.5% | 98.93% | 0.998 |
+| EfficientNetV2-S, fine-tuned | 384 px | 98.96% | 98.3–99.5% | 98.96% | 0.997 |
+| EfficientNetB0 | 224 px | 98.15% | 97.2–99.1% | 98.16% | 0.999 |
+
+The three strongest models are statistically tied (McNemar's test, p = 1.0). The ensemble is the default because its weights were chosen on the validation set, not the test set. All accuracies use test-time augmentation (the image plus its horizontal flip).
+
+The repo also contains two older models trained on an earlier split: `best_model.keras` (EfficientNetB0) and `brain_tumor_DenseNet121.keras`. Their scores can't be compared with the table above, so the app hides them.
+
+## Features
+
+- **Upload and analyze:** PNG, JPG or DICOM. Pick any model, or the ensemble.
+- **Explainable output:** class probabilities, confidence, a Grad-CAM heatmap with the tumor outline, and estimated size, position and risk tier. A size is only shown when the estimate is reliable.
+- **Second opinion:** re-run a saved scan with a different model and compare the results.
+- **Three roles,** enforced by Supabase row-level security:
+
+  | Role | Can do |
+  |---|---|
+  | MRI Technician | Upload scans, run the AI, save scans to patient records, add notes |
+  | Doctor | Everything a technician can, plus review scans, write a diagnosis and finalize reports |
+  | Patient | Read their own finalized reports, and print them |
+
+- **Staff sign-up code:** doctor and technician accounts need an access code. Everyone else signs up as a patient.
+
+## How it works
 
 ```
-Training/
-  glioma/  meningioma/  notumor/  pituitary/
-Testing/
-  glioma/  meningioma/  notumor/  pituitary/
+React frontend  ──── image ────►  FastAPI backend  ──►  Keras models
+(MRIFrontend/)  ◄── result ─────  (backend/)            (trained modals/)
+      │
+      └──── logins, patient records, saved scans ────►  Supabase
 ```
 
-Any layout where **each image's parent folder is its class name** also works. For example, `glioma/*.jpg` and `notumor/*.jpg` with no Training/Testing folders is fine.
+1. **Preprocessing:** the image is converted to grayscale, cropped to the brain, contrast-enhanced with CLAHE, padded to a square and resized. The backend uses exactly the same steps as the training notebooks.
+2. **Prediction:** each model is a pretrained ImageNet backbone fine-tuned for 4 classes. Outputs are temperature-calibrated and averaged over the image and its flip.
+3. **Explanation:** Grad-CAM shows where the model looked. For the ensemble, the members' heatmaps are combined so that an area stays highlighted only where every model agrees.
 
-## 2. Upload the dataset to Google Drive
+The backend's [README](backend/README.md) explains the size, position and risk estimates in detail.
 
-1. Zip the dataset so that `Training/` and `Testing/` are inside the zip. Name it `brain_tumor_dataset.zip`.
-2. In Google Drive, create a folder called `FYP` in **My Drive**.
-3. Upload the zip into that folder. The result should be:
+## Repository layout
 
+| Path | Contents |
+|---|---|
+| [`MRIFrontend/`](MRIFrontend/) | React 19 web app: Vite, TanStack Router, Tailwind CSS, shadcn/ui and Supabase. [README](MRIFrontend/README.md) |
+| [`MRIFrontend/supabase/migrations/`](MRIFrontend/supabase/migrations/) | SQL for the database tables, roles, security rules and storage bucket |
+| [`backend/`](backend/) | FastAPI inference server: prediction, Grad-CAM and model switching. [README](backend/README.md) |
+| [`trained modals/`](trained%20modals/) | Trained `.keras` models (stored with Git LFS), each with a `.json` file of settings and test scores, plus `ensemble.json` |
+| `brain_tumor_training.ipynb` | Colab notebook that trains EfficientNetB0: duplicate removal, leak-free split, preprocessing, Grad-CAM |
+| `brain_tumor_training_finetune.ipynb` | Colab notebook that fine-tunes the larger backbones (EfficientNetV2-S, ConvNeXt-Tiny and others) |
+| `brain_tumor_compare_ensemble.ipynb` | Compares the models on the same test images and builds the ensemble |
+| `brain_tumor_training_model2.ipynb`, `brain_tumor_recover_model1.ipynb` | Earlier training runs, kept for reference |
+| [`TRAINING.md`](TRAINING.md) | Step-by-step guide to retraining the models on Google Colab |
+| `PROJECT_DOCUMENTATION.md`, `final Fyp Documentation*.docx` | Full project report |
+
+## Getting started
+
+### Prerequisites
+
+- [Git LFS](https://git-lfs.com), needed to download the models
+- Python 3 (64-bit) for the backend
+- Node.js 20 or newer for the frontend
+- A free [Supabase](https://supabase.com) project
+
+### 1. Clone the repo with the models
+
+```bash
+git lfs install
+git clone https://github.com/mawaisahmad36/neuroscan.git
+cd neuroscan
 ```
-My Drive/
-  FYP/
-    brain_tumor_dataset.zip
-    outputs/          <- the notebook creates this and saves results here
+
+The `.keras` files in `trained modals/` should total about 380 MB. If each one is only a few hundred bytes, Git LFS wasn't installed when you cloned. Run `git lfs pull` to download the real files.
+
+### 2. Start the AI backend
+
+On Windows:
+
+```bat
+cd backend
+run.bat
 ```
 
-A single zip is strongly recommended. Colab copies it and extracts it in seconds, while reading around 7,000 separate files from Drive is very slow. If you upload an unzipped folder instead, name it `MyDrive/FYP/brain_tumor_dataset` and the notebook will use it.
+`run.bat` creates a virtual environment and installs the requirements on its first run.
 
-## 3. Train on Colab
+On macOS or Linux:
 
-1. Go to <https://colab.research.google.com>, then **File → Upload notebook**, and choose `brain_tumor_training.ipynb`. Alternatively, put the notebook in Drive and open it with Colab.
-2. Select **Runtime → Change runtime type → T4 GPU**.
-3. If your Drive paths differ from the ones above, edit the **CONFIG** cell.
-4. Select **Runtime → Run all**, and allow Drive access when asked.
+```bash
+cd backend
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+uvicorn app:app --port 8000
+```
 
-Training takes about 15 to 30 minutes on a T4 with EfficientNetB0.
+Open <http://localhost:8000/health> to check that the server found the models. No configuration is needed. [`backend/.env.example`](backend/.env.example) lists the optional settings.
 
-## What the notebook does
+### 3. Set up Supabase
 
-1. **Mounts Drive** and copies the dataset to the local Colab disk.
-2. **Removes duplicates.** It computes a perceptual hash of each image, drops exact duplicates, and drops images whose duplicates have conflicting labels.
-3. **Makes a leak-free split** with `StratifiedGroupKFold`: 70% train, 15% validation and 15% test. Near-duplicate images never appear on both sides of the split. The dataset's original Training/Testing split is replaced because it contains duplicates across the two sides.
-4. **Preprocesses each image.** It crops the brain region using the largest contour, applies CLAHE contrast enhancement, pads to a square, and resizes to 224×224.
-5. **Augments the training data** with horizontal flips, ±15° rotation, zoom, and brightness and contrast shifts.
-6. **Uses an EfficientNetB0 model pretrained on ImageNet**, with a new head: global average pooling, dropout of 0.4, and a softmax layer.
-7. **Trains in two stages:**
-   - Stage 1 freezes the backbone and trains only the head, at a learning rate of 1e-3.
-   - Stage 2 fine-tunes the whole network at a learning rate of 1e-4, with BatchNorm layers kept frozen.
+1. Create a Supabase project.
+2. In the **SQL Editor**, run the two files in `MRIFrontend/supabase/migrations/`, oldest first.
+3. Copy the **Project URL** and the **anon public** key from **Project Settings → API**.
 
-   Training uses label smoothing (0.1), class weights, early stopping and ReduceLROnPlateau.
-8. **Evaluates on the test set:**
-   - accuracy with and without test-time augmentation
-   - per-class precision, recall and F1
-   - confusion matrix
-   - ROC curves and macro ROC-AUC
-9. **Creates Grad-CAM heatmaps** that show which parts of the image the model used.
-10. **Saves everything to `MyDrive/FYP/outputs/`.**
-11. **Predicts on images you upload.**
+The frontend's [README](MRIFrontend/README.md#1-supabase-do-this-once) covers the details, including how to read the staff sign-up code.
 
-## Outputs (in `MyDrive/FYP/outputs/`)
+### 4. Start the frontend
 
-| File | Content |
-|---|---|
-| `best_model.keras` | Best checkpoint by validation loss, saved during training |
-| `brain_tumor_EfficientNetB0.keras` | Final model |
-| `model_info.json` | Class names, image size, preprocessing settings and test scores |
-| `test_report.txt` | Accuracy, ROC-AUC and per-class metrics |
-| `confusion_matrix.png`, `roc_curves.png`, `training_curves.png` | Plots for the report |
-| `gradcam_examples.png`, `preprocessing_examples.png` | Figures for the report |
-| `training_log.csv`, `split_counts.csv` | Per-epoch log and dataset split sizes |
+In a second terminal:
 
-## Tips
+```bash
+cd MRIFrontend
+cp .env.example .env    # on Windows: copy .env.example .env
+npm install
+npm run dev
+```
 
-- **For higher accuracy,** set `BACKBONE = "EfficientNetB3"` in CONFIG. It uses 300 px images and is slower.
-- **Expected result:** about 95–99% test accuracy. The score may be slightly lower than notebooks that skip duplicate removal, but it is honest. If you see 100%, suspect data leakage.
-- **If Colab disconnects,** `best_model.keras` is already saved on Drive. You can load it with `tf.keras.models.load_model(...)` and then run the evaluation cells.
-- **To use the model later,** apply the same preprocessing that is used in training. The `preprocess_image()` function in the notebook does this: crop, CLAHE, pad, then resize. Give the model raw pixel values from 0 to 255, because EfficientNet normalizes its input internally.
+Paste your Supabase URL and anon key into `.env`, then open <http://localhost:5173>.
 
----
+### 5. Try the workflow
 
-# Getting more accuracy: extra fine-tuned models and an ensemble
+1. Sign up as an MRI Technician, upload an MRI, run the analysis and save it to a patient record.
+2. Sign up as a Doctor, open the scan from the dashboard and finalize the report.
+3. Sign up as a Patient with the email from step 1. The report appears under **My Reports**.
 
-| Notebook | Purpose |
-|---|---|
-| `brain_tumor_training_finetune.ipynb` | Trains one stronger model per run: EfficientNetV2-S (384 px), ConvNeXt-Tiny, EfficientNetB3, DenseNet121 or ResNet50V2. Uses AdamW, a warm-up and cosine learning-rate schedule, mixed precision, temperature calibration, a 95% CI and error analysis. It **requires** the shared `split.csv`. |
-| `brain_tumor_compare_ensemble.ipynb` | Checks that every model was trained on the same split, compares them on the same test images (bootstrap CIs and McNemar's test), and builds a weighted ensemble chosen on the validation set. Writes `ensemble.json` for the backend. |
+## Dataset and training
 
-Recommended order:
+The models were trained on the [Brain Tumor MRI Dataset](https://www.kaggle.com/datasets/masoudnickparvar/brain-tumor-mri-dataset) by Masoud Nickparvar on Kaggle. The dataset isn't included in this repo; download it from Kaggle.
 
-1. Re-run `brain_tumor_training.ipynb` (model 1), so that it is trained on the saved `MyDrive/FYP/split.csv`. Its original run used a different split from model 2.
-2. Run `brain_tumor_training_finetune.ipynb` with `BACKBONE = "EfficientNetV2S"`, then again with `"ConvNeXtTiny"`.
-   If the kernel crashes or Colab disconnects after training has started saving checkpoints, set `SKIP_TRAINING = True` in CONFIG and **Run All**. The notebook loads `best_<BACKBONE>_ft.keras` from Drive and finishes evaluation and saving without retraining.
-3. Run `brain_tumor_compare_ensemble.ipynb`.
-4. Copy each `brain_tumor_*.keras` file and its matching `.json` file into `trained modals/`, along with `outputs_ensemble/ensemble.json`. Then restart the backend. The ensemble becomes the default model.
+Before splitting, duplicate images were removed using perceptual hashing. The dataset's own train/test split was replaced with a 70/15/15 grouped split, because the original has duplicates across its two sides. That makes these scores slightly lower than results that skip this step, but they are honest.
 
----
-
-# Full application
-
-| Folder | What it is |
-|---|---|
-| `brain_tumor_training.ipynb` | Colab training notebook (above) |
-| `trained modals/` | Trained `.keras` models downloaded from Drive |
-| `backend/` | FastAPI server that runs the models: prediction, Grad-CAM, model switching. See `backend/README.md` |
-| `MRIFrontend/` | React web app (Lovable design) with Doctor, MRI Technician and Patient roles, using Supabase. See `MRIFrontend/README.md` |
-
-To run everything locally:
-
-1. `cd backend` → `.\run.bat`
-2. `cd MRIFrontend` → `npm run dev` → open http://localhost:5173
-
-Before step 2 works, connect Supabase by following `MRIFrontend/README.md`.
+To retrain or add models, follow [TRAINING.md](TRAINING.md). Any `.keras` file you copy into `trained modals/` appears in the app's model selector automatically.
